@@ -1,0 +1,10 @@
+Metadata-Version: 2.4
+Name: co2surrogate
+Version: 0.1.0
+Summary: Surrogate modelling for CO2 underground storage simulation
+Author: Abhishek Krishna Adathuveettil Mani
+Requires-Python: >=3.9
+Requires-Dist: numpy
+Requires-Dist: pandas
+Requires-Dist: scikit-learn
+Requires-Dist: matplotlib
