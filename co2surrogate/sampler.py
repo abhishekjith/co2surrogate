@@ -4,6 +4,11 @@ sampler.py
 Data generator for the CO2 surrogate model.
 Runs the physics simulator many times with different random
 inputs to build a training dataset, saved as a CSV file.
+
+Parameter ranges reflect realistic CO2 storage conditions:
+    permeability : 10 - 1000 millidarcy (typical storage rocks)
+    pressure     : 10 - 30 MPa (typical injection overpressure)
+    thickness    : 10 - 100 metres (typical reservoir layers)
 """
 
 import numpy as np
@@ -32,10 +37,10 @@ def generate_dataset(n_samples=500, seed=42):
     rng = np.random.default_rng(seed)
 
     rows = []
-    for _ in range(n_samples):
-        permeability = rng.uniform(0.1, 1.0)
-        pressure = rng.uniform(50, 200)
-        thickness = rng.uniform(10, 100)
+    for i in range(n_samples):
+        permeability = rng.uniform(10, 1000)   # millidarcy
+        pressure = rng.uniform(10, 30)         # MPa
+        thickness = rng.uniform(10, 100)       # metres
 
         spread = simulate(permeability, pressure, thickness)
 
@@ -45,6 +50,10 @@ def generate_dataset(n_samples=500, seed=42):
             "thickness": thickness,
             "co2_spread": spread,
         })
+
+        # Progress update every 50 runs, since runs are slower now
+        if (i + 1) % 50 == 0:
+            print(f"Completed {i + 1} / {n_samples} simulations...")
 
     return pd.DataFrame(rows)
 
