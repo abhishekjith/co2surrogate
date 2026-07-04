@@ -17,7 +17,7 @@ import pandas as pd
 from co2surrogate.simulator import simulate
 
 
-def generate_dataset(n_samples=500, seed=42):
+def generate_dataset(n_samples=1000, seed=42):
     """
     Generate a training dataset by running the simulator
     n_samples times with random inputs.

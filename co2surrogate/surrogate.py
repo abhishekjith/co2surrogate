@@ -21,10 +21,13 @@ class SurrogateModel:
     """
 
     def __init__(self):
-        kernel = ConstantKernel() * RBF()
+        kernel = ConstantKernel() * RBF(
+            length_scale=[1.0, 1.0, 1.0],
+            length_scale_bounds=(1e-3, 1e3),
+        )
         self.model = GaussianProcessRegressor(
             kernel=kernel,
-            n_restarts_optimizer=5,
+            n_restarts_optimizer=10,
             normalize_y=True,
         )
         self.scaler = StandardScaler()
