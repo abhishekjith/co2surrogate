@@ -1,0 +1,74 @@
+"""
+validator.py
+
+Checks that the surrogate model is accurate and fast.
+Compares surrogate predictions against the true simulator
+results on test data the surrogate has never seen.
+"""
+
+import time
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+
+from co2surrogate.simulator import simulate
+from co2surrogate.surrogate import SurrogateModel
+
+
+def validate(n_speed_runs=200):
+    """
+    Train the surrogate, then measure its accuracy and speed
+    against the physics simulator on unseen test data.
+    """
+    # 1. Load data and split it the same way as in surrogate.py
+    data = pd.read_csv("dataset.csv")
+    train_data, test_data = train_test_split(
+        data, test_size=0.2, random_state=42
+    )
+
+    # 2. Train the surrogate on the training part only
+    surrogate = SurrogateModel()
+    surrogate.train(train_data)
+
+    # 3. ACCURACY: predict all unseen test rows and measure error
+    X_test = test_data[["permeability", "pressure", "thickness"]]
+    y_true = test_data["co2_spread"].to_numpy()
+
+    y_pred, _ = surrogate.predict(X_test)
+
+    percent_errors = np.abs(y_pred - y_true) / y_true * 100
+    mean_error = percent_errors.mean()
+    max_error = percent_errors.max()
+
+    # 4. SPEED: time the simulator vs the surrogate
+    row = X_test.iloc[[0]]
+
+    start = time.perf_counter()
+    for _ in range(n_speed_runs):
+        simulate(
+            row["permeability"].iloc[0],
+            row["pressure"].iloc[0],
+            row["thickness"].iloc[0],
+        )
+    simulator_time = (time.perf_counter() - start) / n_speed_runs
+
+    start = time.perf_counter()
+    for _ in range(n_speed_runs):
+        surrogate.predict(row)
+    surrogate_time = (time.perf_counter() - start) / n_speed_runs
+
+    # 5. Report everything
+    print("VALIDATION RESULTS")
+    print("------------------")
+    print(f"Test rows evaluated:    {len(test_data)}")
+    print(f"Mean error:             {mean_error:.4f} %")
+    print(f"Max error:              {max_error:.4f} %")
+    print(f"Simulator time per run: {simulator_time:.8f} s")
+    print(f"Surrogate time per run: {surrogate_time:.8f} s")
+
+    return mean_error, max_error
+
+
+if __name__ == "__main__":
+    validate()
