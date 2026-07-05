@@ -14,7 +14,8 @@ from sklearn.model_selection import train_test_split
 
 from co2surrogate.simulator import simulate
 from co2surrogate.surrogate import SurrogateModel
-
+from SALib.sample import sobol as sobol_sample
+from SALib.analyze import sobol
 
 def validate(n_speed_runs=200):
     """
@@ -69,6 +70,40 @@ def validate(n_speed_runs=200):
 
     return mean_error, max_error
 
+def sensitivity_analysis():
+    """
+    Sobol sensitivity analysis: measures how much each input
+    parameter influences the CO2 spread prediction.
+    Uses the fast surrogate to evaluate thousands of samples.
+    """
+    # Train the surrogate first
+    data = pd.read_csv("dataset.csv")
+    surrogate = SurrogateModel()
+    surrogate.train(data)
 
+    # Describe the three input dials and their ranges
+    problem = {
+        "num_vars": 3,
+        "names": ["permeability", "pressure", "thickness"],
+        "bounds": [[10, 1000], [10, 30], [10, 100]],
+    }
+
+    # Generate thousands of test combinations
+    param_values = sobol_sample.sample(problem, 1024)
+    print(f"Evaluating {len(param_values)} parameter combinations "
+          "with the surrogate...")
+
+    # The fast surrogate answers all of them in seconds
+    predictions, _ = surrogate.predict(param_values)
+
+    # Compute how much each input drives the output
+    result = sobol.analyze(problem, predictions)
+
+    print()
+    print("SENSITIVITY ANALYSIS (Sobol indices)")
+    print("------------------------------------")
+    for name, s1 in zip(problem["names"], result["S1"]):
+        print(f"{name:15s} {s1 * 100:6.1f} % of output variance")
 if __name__ == "__main__":
     validate()
+    sensitivity_analysis()
