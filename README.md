@@ -34,7 +34,7 @@ instead.
 ## Key results
 
 - **Mean prediction error: 0.05 %** on 200 unseen test cases
-- **Worst-case error: 3.4 %** (target was < 5 %)
+- - **Worst-case error: 3.4 %** across all test cases
 - **Speedup: roughly 25-90x** over the time-stepping simulator
 - **Sensitivity:** plume spread driven by permeability (~41 %)
   and layer thickness (~41 %); injection pressure minor (~8 %)
