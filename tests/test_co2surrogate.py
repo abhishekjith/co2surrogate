@@ -4,7 +4,7 @@ Tests for the co2surrogate package.
 Run with:  pytest
 """
 
-import pandas as pd
+
 
 from co2surrogate.simulator import simulate
 from co2surrogate.sampler import generate_dataset

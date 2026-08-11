@@ -65,7 +65,7 @@ def plot_error_distribution(y_true, y_pred,
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.hist(errors, bins=30, color="teal", alpha=0.8)
     ax.axvline(5.0, color="red", linestyle="--",
-               label="5% target")
+               label="5% reference")
     ax.set_xlabel("Prediction error (%)")
     ax.set_ylabel("Number of test samples")
     ax.set_title("Error distribution on unseen test data")

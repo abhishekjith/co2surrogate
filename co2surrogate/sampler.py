@@ -9,6 +9,9 @@ Parameter ranges reflect realistic CO2 storage conditions:
     permeability : 10 - 1000 millidarcy (typical storage rocks)
     pressure     : 10 - 30 MPa (typical injection overpressure)
     thickness    : 10 - 100 metres (typical reservoir layers)
+    Ranges follow screening criteria in Chadwick et al. (2008),
+Best Practice for the Storage of CO2 in Saline Aquifers,
+British Geological Survey, Table 3.1.
 """
 
 import numpy as np

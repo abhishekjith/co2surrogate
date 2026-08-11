@@ -15,6 +15,7 @@ dependencies = [
     "pandas",
     "scikit-learn",
     "matplotlib",
+    "SALib",
 ]
 
 [tool.setuptools.packages.find]
